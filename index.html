@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Basketball Clicker</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #222;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      text-align: center;
+      width: 360px;
+    }
+    #clickBtn {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: transform 0.1s;
+    }
+    #clickBtn:active {
+      transform: scale(0.9);
+    }
+    #clickBtn img {
+      width: 170px;
+      height: 170px;
+      pointer-events: none;
+    }
+    .count {
+      font-size: 40px;
+      font-weight: bold;
+    }
+    .cps {
+      font-size: 18px;
+      color: #ffcc66;
+      margin-top: 5px;
+    }
+    .shop {
+      margin-top: 25px;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+    .item {
+      background: #333;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    button {
+      background: #ff8800;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="clickBtn">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/7/7a/Basketball.png">
+    </div>
+
+    <div class="count" id="count">0</div>
+    <div class="cps" id="cpsText">0 CPS • Click = 1</div>
+
+    <div class="shop" id="shop"></div>
+  </div>
+
+<script>
+let count = 0;
+let clickValue = 1;
+let cps = 0;
+
+const basketballImg = "https://upload.wikimedia.org/wikipedia/commons/7/7a/Basketball.png";
+
+// ----------- UPGRADE LISTS -----------
+const manual = [
+  ["Grip Spray", 20, 1],
+  ["Pro Gloves", 75, 2],
+  ["Weighted Ball", 200, 4],
+  ["Shooting Sleeve", 600, 8],
+  ["NBA Game Ball", 1500, 15],
+  ["Signed Ball", 5000, 30],
+  ["Diamond Ball", 20000, 65],
+
+  // Last manual you requested
+  ["Airless Basketball", 75000, 150]
+];
+
+const autos = [
+  ["Rookie Trainer", 1000, 2],
+  ["Shooting Machine", 5000, 10],
+  ["Team Practice", 15000, 30],
+  ["Arena Facility", 60000, 90],
+  ["Pro Coach", 200000, 250],
+  ["NBA Team", 1000000, 900]
+];
+
+// ---------- BUILD SHOP ----------
+function buildShop() {
+  const shop = document.getElementById("shop");
+  shop.innerHTML = "";
+
+  shop.innerHTML += "<h3>Manual Upgrades</h3>";
+
+  manual.forEach((m, i) => {
+    shop.innerHTML += `
+      <div class="item">
+        <span>${m[0]} (+${m[2]} click) — ${m[1]} points</span>
+        <button onclick="buyManual(${i})">Buy</button>
+      </div>
+    `;
+  });
+
+  shop.innerHTML += "<h3>Auto Clickers</h3>";
+
+  autos.forEach((a, i) => {
+    shop.innerHTML += `
+      <div class="item">
+        <span>${a[0]} (+${a[2]} CPS) — ${a[1]} points</span>
+        <button onclick="buyAuto(${i})">Buy</button>
+      </div>
+    `;
+  });
+}
+
+// ---------- BUY FUNCTIONS ----------
+function buyManual(i) {
+  let item = manual[i];
+  if (count >= item[1]) {
+    count -= item[1];
+    clickValue += item[2];
+    update();
+  }
+}
+
+function buyAuto(i) {
+  let item = autos[i];
+  if (count >= item[1]) {
+    count -= item[1];
+    cps += item[2];
+    update();
+  }
+}
+
+// ---------- CLICK THE BALL ----------
+document.getElementById("clickBtn").onclick = () => {
+  count += clickValue;
+  update();
+};
+
+// ---------- AUTO CLICK ----------
+setInterval(() => {
+  count += cps;
+  update();
+}, 1000);
+
+// ---------- UPDATE UI ----------
+function update() {
+  document.getElementById("count").textContent = count;
+  document.getElementById("cpsText").textContent =
+    cps + " CPS • Click = " + clickValue;
+}
+
+buildShop();
+</script>
+
+</body>
+</html>
